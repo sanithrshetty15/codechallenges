@@ -1,6 +1,7 @@
 module Api
     module V1
         class ChallengesController < ApplicationController
+            before_action :set_challenge, only: %i[show update destroy]
 
             # GET    /api/v1/challenges  
             def index
@@ -12,30 +13,47 @@ module Api
 
             #POST   /api/v1/challenges
             def create
-                challenge = Challenge.new(title:"sanith shetty",description:"python is better but not than ruby",start_date: Date.today , end_date: Date.today + 15.days)
-                if challenge.save
-                    render json: {message: "Challenge added successfully", data: challenge}
+                if @challenge.save
+                    render json: {message: "Challenge added successfully", data: @challenge}
                 else 
-                    render json: {message: "Failed to add Challenge", data: challenge}
+                    render json: {message: "Failed to add Challenge", data: @challenge.errors}
                 end
             end
             
             #GET    /api/v1/challenges/:id
             def show
-                # shows single challenege
+                challenge = Challenge.find(params{:id})
+                if @challenge
+                    render json: { message: "challenge found",data: @challenge}
+                else
+                    render json: {message: "challenge not found",data: @challenge.errors}
+                end
             end
 
             # PATCH/PUT  /api/v1/challenges/:id
             def update
-                #update single challenge
+                if @challenge.update(challenges_params)
+                    render json: { message: "challenge found",data: @challenge}
+                else
+                    render json: {message: "challenge not found",data: @challenge.errors}
+                end
             end
 
             # DELETE /api/v1/challenges/:id
             def destroy
-                #update single challenge
+                if @challenge.destroy
+                    render json: { message: "challenge deleted",data: @challenge}
+                else
+                    render json: {message: "challenge not found",data: @challenge.errors}
+                end
             end
 
            private
+           def set_challenge
+            @challange = Challenge.find(params[:id])
+           end
+
+
            def challenges_params
             params.require(:challenge).permit(:title, :description , :start_date , :end_date)
            end
